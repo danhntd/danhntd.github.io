@@ -86,6 +86,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 body.guest .side,body.guest .think,body.guest .sample,body.guest .assign,body.guest .meetbtn,body.guest #st,body.guest .upd,body.guest .lowerband,body.guest #rdlg{display:none!important}
 body.guest .stage{grid-template-columns:minmax(0,1fr);max-width:980px;margin:0 auto}
 body.guest .tag{pointer-events:none}
+.need{margin-top:8px}.need .nq{font-weight:700;margin:0 0 8px;font-size:15px}.need .nq a{color:var(--acc);font-weight:600;font-size:13px}
+.need .opt.picked{outline:3px solid #2fb36a;outline-offset:-3px}
+.need .nt{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
+.ans{font-size:13px;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:var(--soft)}.ans.ok{color:#2fb36a;font-weight:600}.ans.err{color:#e5533d}
+.needb{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#e8920c;border-radius:999px;padding:1px 7px;margin:3px 0 1px}
 .room{position:absolute;font-size:12px;font-weight:700;color:#fff;background:rgba(28,26,34,.6);padding:1px 6px;transform:translateY(-50%)}
 @media(max-width:620px){.tag{font-size:10px;padding:0 4px}.tag .rl{display:none}.bub{font-size:12px;max-width:150px;bottom:20px}.room{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.bub{transition:none}}
@@ -293,7 +298,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
 </section>
 
 <dialog id="rdlg" aria-labelledby="h-rdlg"><div class="dh"><h2 id="h-rdlg">Kết quả các việc anh giao</h2><button class="btn" id="rclose">Đóng</button></div><div id="rbody"></div></dialog>
-<script type="application/json" id="office-data">{"updated":"2026-12-18T21:05:00+07:00","tasks":[{"id":"g0","title":"Việc 1","assigned":"2026-12-18T20:53:00+07:00","status":"xong","owner":"news","team":["lead","news","qa"],"steps":[{"who":"lead","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:58:00+07:00"},{"who":"news","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:00:00+07:00"},{"who":"news","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:03:00+07:00"},{"who":"qa","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:04:00+07:00"},{"who":"news","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:05:00+07:00"}]},{"id":"g1","title":"Việc 2","assigned":"2026-12-18T10:30:00+07:00","status":"cho","owner":"dev","team":["lead","dev","qa"],"steps":[{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T12:40:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T13:20:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T19:30:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:20:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:55:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:05:00+07:00"},{"who":"qa","text":"Đang làm việc","done":false,"at":""}]},{"id":"g2","title":"Việc 3","assigned":"2026-12-18T11:00:00+07:00","status":"cho","owner":"lead","team":["lead","res"],"steps":[{"who":"res","text":"Đã xong một bước","done":true,"at":"2026-12-18T12:10:00+07:00"},{"who":"lead","text":"Đang làm việc","done":false,"at":""}]},{"id":"g3","title":"Việc 4","assigned":"2026-12-18T20:35:00+07:00","status":"cho","owner":"sec","team":["lead","sec","news","dev"],"steps":[{"who":"lead","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:35:00+07:00"},{"who":"sec","text":"Đang làm việc","done":false,"at":""},{"who":"dev","text":"Bước tiếp theo","done":false,"at":""},{"who":"news","text":"Bước tiếp theo","done":false,"at":""}]}],"decisions":[]}</script>
+<script type="application/json" id="office-data">{"updated":"2026-12-18T21:05:00+07:00","tasks":[{"id":"g0","title":"Việc 1","assigned":"2026-12-18T20:53:00+07:00","status":"xong","owner":"news","team":["lead","news","qa"],"steps":[{"who":"lead","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:58:00+07:00"},{"who":"news","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:00:00+07:00"},{"who":"news","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:03:00+07:00"},{"who":"qa","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:04:00+07:00"},{"who":"news","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:05:00+07:00"}]},{"id":"g1","title":"Việc 2","assigned":"2026-12-18T10:30:00+07:00","status":"cho","owner":"dev","team":["lead","dev","qa"],"steps":[{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T12:40:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T13:20:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T19:30:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:20:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T20:55:00+07:00"},{"who":"dev","text":"Đã xong một bước","done":true,"at":"2026-12-18T21:05:00+07:00"},{"who":"qa","text":"Đang làm việc","done":false,"at":""}]},{"id":"g2","title":"Việc 3","assigned":"2026-12-18T11:00:00+07:00","status":"cho","owner":"lead","team":["lead","res"],"steps":[{"who":"res","text":"Đã xong một bước","done":true,"at":"2026-12-18T12:10:00+07:00"},{"who":"lead","text":"Đang làm việc","done":false,"at":""}]}],"decisions":[]}</script>
 <script>
 {
 /* ---------- agents ---------- */
@@ -348,14 +353,14 @@ const STN={moi:'Sếp mới giao',dang:'Đang làm',cho:'Chờ anh',xong:'Xong'}
 const nowMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const v=k=>+(p.find(x=>x.type===k)||{value:0}).value;return (v('hour')%24)*60+v('minute')+v('second')/60};
 const dayKey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
 const fmtAt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return '';const hm=d.toLocaleTimeString('vi-VN',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});return dayKey(d)===dayKey(Date.now())?hm:hm+' '+d.toLocaleDateString('vi-VN',{timeZone:TZ,day:'2-digit',month:'2-digit'})};
-let S,logDirty=true,dbTasks=[];
+let S,logDirty=true,dbTasks=[],answers={};
 const fx=[];
 function norm(t){
  const steps=(t.steps||[]).map(s=>({who:AM[s.who]?s.who:'lead',text:String(s.text||''),done:!!s.done,at:s.at||''}));
  const st=STN[t.status]?t.status:'moi';
  if(!steps.length)steps.push({who:'lead',text:'Chờ Claude trong dự án My Assistant nhận việc',done:false});
  const ci=steps.findIndex(s=>!s.done);
- return {id:String(t.id),title:String(t.title||''),ask:t.ask||'',src:t.src||'',assigned:t.assigned||t.created||'',status:st,owner:AM[t.owner]?t.owner:'lead',team:(t.team||[t.owner||'lead']).filter(x=>AM[x]),steps,ci:st==='xong'?steps.length:(ci<0?steps.length:ci),result:t.result||null};
+ return {id:String(t.id),title:String(t.title||''),ask:t.ask||'',src:t.src||'',assigned:t.assigned||t.created||'',status:st,owner:AM[t.owner]?t.owner:'lead',team:(t.team||[t.owner||'lead']).filter(x=>AM[x]),steps,ci:st==='xong'?steps.length:(ci<0?steps.length:ci),result:t.result||null,need:t.need||null};
 }
 function merge(){
  const known=new Set(DATA.tasks.map(t=>String(t.id)));
@@ -426,8 +431,25 @@ const doneList=()=>S.tasks.filter(T=>T.status==='xong').sort((a,b)=>String((b.st
 const checked=()=>{try{return JSON.parse(localStorage.getItem(CHK_KEY)||'[]')}catch(e){return []}};
 const unchecked=()=>{const c=checked();return doneList().filter(T=>!c.includes(T.id))};
 function markChecked(){try{localStorage.setItem(CHK_KEY,JSON.stringify(doneList().map(T=>T.id)))}catch(e){}renderResults()}
+function needHtml(T){
+ if(T.status!=='cho'||!T.need)return '';const n=T.need,a=answers[T.id];
+ const ro=!db;
+ let st='';
+ if(a&&a.handled)st=`<p class="ans ok">✓ Claude đã làm theo lựa chọn “${esc(a.label)}”${a.reply?': '+esc(a.reply):''}</p>`;
+ else if(a)st=`<p class="ans">Anh đã chọn “${esc(a.label)}”${a.note?' · ghi chú: '+esc(a.note):''}. Claude sẽ nhận và làm ở lần kiểm tra tới (đầu mỗi giờ, 7h–23h).</p>`;
+ return `<div class="need" data-task="${esc(T.id)}"><p class="nq">${esc(n.q)}${n.link?` <a href="${esc(n.link)}" target="_blank" rel="noopener">Mở tài liệu</a>`:''}</p>${st}<div class="opts">${n.opts.map((o,i)=>`<button class="opt${i===n.rec?' rec':''}${a&&a.choice===i?' picked':''}" data-ans="${esc(T.id)}" data-i="${i}"${ro?' disabled':''}>${i===n.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div>${ro?'<p class="note">Bản này chỉ để xem. Muốn chọn, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':`<label class="sr" for="nt-${esc(T.id)}">Ghi chú</label><textarea class="nt" id="nt-${esc(T.id)}" rows="1" placeholder="Ghi chú thêm cho Claude (không bắt buộc)">${esc(a&&!a.handled?a.note||'':'')}</textarea>`}</div>`;
+}
+async function answerTask(id,i,note){
+ const T=S.tasks.find(x=>x.id===id);if(!T||!T.need)throw new Error('Không tìm thấy việc đang chờ');
+ if(!db)throw new Error('Chỉ chọn được trên bản claude.ai');
+ if(!(i>=0&&i<T.need.opts.length))throw new Error('Lựa chọn không hợp lệ');
+ const v={title:T.title,q:T.need.q,choice:i,label:T.need.opts[i],note:String(note||''),at:new Date().toISOString(),handled:false};
+ await db.doc('answers/'+id).set(v);answers[id]=v;
+ const who=(curStep(T)||{}).who||T.owner;say(who,'Đã nhận: '+short(v.label,40),4);burst(who,'#ffb02e');
+ renderDecs();resKey='';renderResults();
+}
 function taskDetail(T,un){const l=T.steps.filter(x=>x.at).at(-1);const r=T.result||{};const isNew=un.includes(T.id);
- return `<article class="rc${isNew?' new':''} st-${T.status}" id="rc-${esc(T.id)}"><header><span class="ck">${T.status==='xong'?'✓':T.status==='cho'?'!':T.ci+1}</span><div><h3>${esc(T.title)}</h3><p>${esc(STN[T.status])} · ${esc(T.team.map(nm).join(', '))}${T.status==='xong'&&l?' · xong lúc '+esc(fmtAt(l.at)):''}${isNew?' · <b>mới</b>':''}</p></div></header>${T.status!=='xong'?stepList(T):''}${r.sum?`<p class="rs">${esc(r.sum)}</p>`:''}${(r.items||[]).length?`<ol>${r.items.map(i=>`<li>${i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.t)}</a>`:esc(i.t)}${i.d?` <small>${esc(i.d)}</small>`:''}</li>`).join('')}</ol>`:''}</article>`}
+ return `<article class="rc${isNew?' new':''} st-${T.status}" id="rc-${esc(T.id)}"><header><span class="ck">${T.status==='xong'?'✓':T.status==='cho'?'!':T.ci+1}</span><div><h3>${esc(T.title)}</h3><p>${esc(STN[T.status])} · ${esc(T.team.map(nm).join(', '))}${T.status==='xong'&&l?' · xong lúc '+esc(fmtAt(l.at)):''}${isNew?' · <b>mới</b>':''}</p></div></header>${needHtml(T)}${T.status!=='xong'?stepList(T):''}${r.sum?`<p class="rs">${esc(r.sum)}</p>`:''}${(r.items||[]).length?`<ol>${r.items.map(i=>`<li>${i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.t)}</a>`:esc(i.t)}${i.d?` <small>${esc(i.d)}</small>`:''}</li>`).join('')}</ol>`:''}</article>`}
 function openResults(id){
  const un=unchecked().map(T=>T.id);
  let L,title;
@@ -447,7 +469,7 @@ function renderResults(){
  $('mtabs').innerHTML=['xong','cho','dang','moi'].map(t=>`<button class="mt${miniTab===t?' on':''} t-${t}" data-tab="${t}" aria-pressed="${miniTab===t}">${STN[t]} <b>${cnt[t]}</b>${t==='xong'&&un.length?'<i class="dotnew"></i>':''}</button>`).join('');
  const L=miniTab==='xong'?doneList():S.tasks.filter(T=>T.status===miniTab);
  $('rlist').innerHTML=L.slice(0,6).map(T=>{const l=T.steps.filter(x=>x.at).at(-1);const isNew=un.some(u=>u.id===T.id);const pc=Math.round(prog(T)*100);
-  return `<button class="rli${isNew?' new':''} st-${T.status}" data-res="${esc(T.id)}"><span class="ck">${T.status==='xong'?'✓':T.status==='cho'?'!':pc+'%'}</span><span><b>${esc(T.title)}</b><small>${T.status==='xong'?esc(nm(T.owner))+(l?' · '+esc(fmtAt(l.at)):'')+(isNew?' · chưa xem':''):esc(short(stLine(T),70))}</small>${T.status!=='xong'?`<span class="mp"><i style="width:${pc}%"></i></span>`:''}</span><span class="go" aria-hidden="true">›</span></button>`}).join('')||`<p class="empty">Không có việc ở mục này.</p>`;
+  return `<button class="rli${isNew?' new':''} st-${T.status}" data-res="${esc(T.id)}"><span class="ck">${T.status==='xong'?'✓':T.status==='cho'?'!':pc+'%'}</span><span><b>${esc(T.title)}</b>${T.status==='cho'&&T.need&&!answers[T.id]?'<em class="needb">Cần anh chọn</em>':''}<small>${T.status==='xong'?esc(nm(T.owner))+(l?' · '+esc(fmtAt(l.at)):'')+(isNew?' · chưa xem':''):esc(short(stLine(T),70))}</small>${T.status!=='xong'?`<span class="mp"><i style="width:${pc}%"></i></span>`:''}</span><span class="go" aria-hidden="true">›</span></button>`}).join('')||`<p class="empty">Không có việc ở mục này.</p>`;
  const mb=$('meetbtn');mb.classList.toggle('has',un.length>0);$('meetchk').hidden=!un.length;$('meetchk').textContent='✓'+(un.length>1?' '+un.length:'');
 }
 function detect(first){
@@ -467,7 +489,7 @@ function buildLog(){
  decs.forEach(d=>{if(d.chosen!=null&&d.chosenAt)L.push({at:d.chosenAt,f:'you',to:AM[d.agent]?d.agent:'lead',x:'Chọn “'+(d.opts||[])[d.chosen]+'” cho: '+d.q})});
  S.log=L.filter(l=>!isNaN(new Date(l.at))).sort((a,b)=>new Date(a.at)-new Date(b.at));logDirty=true;
 }
-function refresh(first){S.tasks=merge();syncAgents();buildLog();detect(first);if(typeof ui==='function'&&els.lead)ui()}
+function refresh(first){S.tasks=merge();syncAgents();buildLog();detect(first);if(typeof ui==='function'&&els.lead){ui();renderDecs()}}
 /* ---------- lúc rảnh: đi pha cà phê ---------- */
 const CSPOT=[[6,20,'down'],[9,20,'down']];
 function coffee(a,d){
@@ -855,9 +877,10 @@ function renderDecs(){
  if(!db&&!decLoaded){box.innerHTML='<p class="empty">Đang tải hộp quyết định…</p>';return}
  const ro=!db;
  const pend=decs.filter(d=>d.chosen==null||decEdit.has(d.id)),done=decs.filter(d=>d.chosen!=null&&!decEdit.has(d.id));
- $('ndec').textContent=decs.filter(d=>d.chosen==null).length||'';
+ const wt=S.tasks.filter(T=>T.status==='cho'&&T.need);
+ $('ndec').textContent=(decs.filter(d=>d.chosen==null).length+wt.filter(T=>!answers[T.id]).length)||'';
  const who=d=>{const a=AM[d.agent]||AM.lead;return `<p class="who"><span class="dot" style="background:${a.color}"></span>${esc(a.name)} · ${esc(a.role)} hỏi</p>`};
- box.innerHTML=(pend.map(d=>`<article class="dc" data-agent="${esc(AM[d.agent]?d.agent:'lead')}">${who(d)}<h3>${esc(d.q)}</h3>${d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:''}<div class="opts">${(d.opts||[]).map((o,i)=>`<button class="opt${i===d.rec?' rec':''}"${ro?' disabled':''} data-d="${esc(d.id)}" data-i="${i}">${i===d.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div></article>`).join('')||'<p class="empty">Không có thẻ quyết định nào đang chờ. Khi agent cần anh chọn, thẻ sẽ hiện ở đây.</p>')
+ box.innerHTML=wt.map(T=>`<article class="dc" data-agent="${esc((curStep(T)||{}).who||T.owner)}"><p class="who"><span class="dot" style="background:${AM[(curStep(T)||{}).who||T.owner].color}"></span>${esc(nm((curStep(T)||{}).who||T.owner))} cần anh chọn · <button class="link" data-res="${esc(T.id)}">${esc(short(T.title,48))}</button></p>${needHtml(T)}</article>`).join('')+(pend.map(d=>`<article class="dc" data-agent="${esc(AM[d.agent]?d.agent:'lead')}">${who(d)}<h3>${esc(d.q)}</h3>${d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:''}<div class="opts">${(d.opts||[]).map((o,i)=>`<button class="opt${i===d.rec?' rec':''}"${ro?' disabled':''} data-d="${esc(d.id)}" data-i="${i}">${i===d.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div></article>`).join('')||(wt.length?'':'<p class="empty">Không có việc nào đang chờ anh chọn.</p>'))
   +done.slice(-5).reverse().map(d=>`<div class="dc done-dc"><span>${esc(d.q)}</span><b>${esc((d.opts||[])[d.chosen]??'')}</b>${ro?'':`<button class="link" data-edit="${esc(d.id)}">Đổi</button>`}</div>`).join('')
   +(ro?'<p class="note">Bản này chỉ để xem. Muốn chọn hoặc đổi, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':'');
 }
@@ -894,6 +917,7 @@ async function saveMsg(m){if(!db)return;try{await db.doc('chat/'+m.id).set({role
 function ctx(){
  const act=S.tasks.filter(t=>t.status!=='xong').map(t=>'- ['+STN[t.status]+'] '+t.title+(curStep(t)?' (bước '+(t.ci+1)+'/'+t.steps.length+': '+nm(curStep(t).who)+' – '+curStep(t).text+')':'')).join('\n')||'- không có';
  const q=S.tasks.filter(t=>t.status==='xong').slice(0,6).map(t=>'- '+t.title+(t.result&&t.result.sum?': '+t.result.sum:'')).join('\n')||'- chưa có';
+ const wq=S.tasks.filter(T=>T.status==='cho'&&T.need).map(T=>'- id '+T.id+': '+T.need.q+' | lựa chọn: '+T.need.opts.map((o,i)=>i+'='+o).join('; ')+(answers[T.id]?' | anh đã chọn: '+answers[T.id].label:'')).join('\n')||'- không có';
  const pd=decs.filter(d=>d.chosen==null).map(d=>'- id '+d.id+': '+d.q+' | lựa chọn: '+(d.opts||[]).map((o,i)=>i+'='+o).join('; ')).join('\n')||'- không có';
  const dd=decs.filter(d=>d.chosen!=null).map(d=>'- '+d.q+' → '+(d.opts||[])[d.chosen]).join('\n')||'- chưa có';
  return `[Bối cảnh cho em, anh Danh không thấy phần này]
@@ -906,12 +930,15 @@ Việc đang mở:
 ${act}
 Đã xong gần đây:
 ${q}
+Việc đang chờ anh chọn (dùng chon_cho_viec_dang_cho):
+${wq}
 Thẻ quyết định đang chờ anh:
 ${pd}
 Đã quyết:
 ${dd}`;
 }
 const TOOLS=[
+ {name:'chon_cho_viec_dang_cho',description:'Ghi lựa chọn của anh Danh cho một việc đang ở trạng thái Chờ anh (có câu hỏi kèm lựa chọn). Claude trong dự án sẽ đọc và thực thi.',inputSchema:{type:'object',properties:{id:{type:'string',description:'id của việc'},lua_chon:{type:'integer',description:'Số thứ tự lựa chọn, từ 0'},ghi_chu:{type:'string'}},required:['id','lua_chon']},execute:async x=>{await answerTask(String(x.id),Number(x.lua_chon),String(x.ghi_chu||''));return {ok:true}}},
  {name:'tao_viec',description:'Tạo một việc mới cho đội agent và lưu lại để phiên Claude thật nhận.',inputSchema:{type:'object',properties:{tieu_de:{type:'string',description:'Tên việc ngắn gọn'},ghi_chu:{type:'string'}},required:['tieu_de']},execute:async x=>{const t=await newTask(String(x.tieu_de),String(x.ghi_chu||''),'chat');return {ok:true,viec:t.title,da_luu:t.da_luu}}},
  {name:'chon_quyet_dinh',description:'Ghi lựa chọn của anh Danh cho một thẻ quyết định đang chờ.',inputSchema:{type:'object',properties:{id:{type:'string'},lua_chon:{type:'integer',description:'Số thứ tự lựa chọn, bắt đầu từ 0'}},required:['id','lua_chon']},execute:async x=>{await choose(String(x.id),Number(x.lua_chon));return {ok:true}}},
  {name:'tao_the_quyet_dinh',description:'Tạo thẻ quyết định trong hộp quyết định khi cần anh Danh chọn.',inputSchema:{type:'object',properties:{cau_hoi:{type:'string'},lua_chon:{type:'array',items:{type:'string'},minItems:2,maxItems:4},de_xuat:{type:'integer',description:'Số thứ tự lựa chọn đề xuất, từ 0'},boi_canh:{type:'string'}},required:['cau_hoi','lua_chon']},execute:async x=>({ok:true,id:await addDec(x)})}
@@ -947,9 +974,10 @@ async function send(text){
 document.addEventListener('click',e=>{
  const ag=e.target.closest('.tag,.ro');if(ag){select(ag.dataset.id);return}
  if(e.target.closest('#clr')){S.sel=null;logDirty=true;ui();return}
- const o=e.target.closest('.opt');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('chatnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
+ const o=e.target.closest('.opt[data-d]');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('chatnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
  const ed=e.target.closest('[data-edit]');if(ed){decEdit.add(ed.dataset.edit);renderDecs();return}
  const rb=e.target.closest('[data-res]');if(rb){openResults(rb.dataset.res);return}
+ const an=e.target.closest('[data-ans]');if(an){const box=an.closest('.need');const nt=box&&box.querySelector('.nt');box.querySelectorAll('[data-ans]').forEach(b=>b.disabled=true);answerTask(an.dataset.ans,Number(an.dataset.i),nt?nt.value.trim():'').then(()=>{if($('rdlg').open)openResults(an.dataset.ans)}).catch(err=>{box.querySelectorAll('[data-ans]').forEach(b=>b.disabled=false);const p=document.createElement('p');p.className='ans err';p.textContent='Chưa lưu được: '+(err&&err.message||'thử lại');box.append(p)});return}
  const tb=e.target.closest('[data-tab]');if(tb){miniTab=tb.dataset.tab;renderResults();return}
  if(e.target.closest('#meetbtn,#rall')){openResults();return}
  if(e.target.closest('#rclose')){$('rdlg').close();return}
@@ -979,6 +1007,7 @@ async function connect(){
  try{db=await cl.use('db')}catch(e){db=null}
  if(!db){clearTimeout(tm);decLoaded=true;renderDecs();return}
  db.collection('decisions').orderBy('created').onSnapshot(s=>{clearTimeout(tm);decLoaded=true;decs=s.docs.map(x=>({id:x.id,...x.data()}));renderDecs();buildLog()},()=>{clearTimeout(tm);decLoaded=true;db=null;renderDecs()});
+ db.collection('answers').onSnapshot(s=>{answers={};s.docs.forEach(x=>answers[x.id]=x.data());renderDecs();resKey='';renderResults()},()=>{});
  db.collection('tasks').onSnapshot(s=>{dbTasks=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},()=>{});
  db.collection('chat').orderBy('at','desc').limit(40).onSnapshot(s=>{
   let ch=false;s.docs.forEach(x=>{if(!msgs.some(m=>m.id===x.id)){const v=x.data();msgs.push({id:x.id,role:v.role,text:v.text,at:v.at});ch=true}});
