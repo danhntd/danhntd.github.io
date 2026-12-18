@@ -91,6 +91,9 @@ body.guest .tag{pointer-events:none}
 .need .nt{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
 .ans{font-size:13px;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:var(--soft)}.ans.ok{color:#2fb36a;font-weight:600}.ans.err{color:#e5533d}
 .needb{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#e8920c;border-radius:999px;padding:1px 7px;margin:3px 0 1px}
+.inbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.inbox summary{cursor:pointer;font-weight:600;color:var(--acc);font-size:14px;margin-top:6px}
+.inbox input{width:100%;margin-top:8px;font:inherit;font-size:15px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.ibb{display:flex;gap:8px;margin-top:8px}
 .room{position:absolute;font-size:12px;font-weight:700;color:#fff;background:rgba(28,26,34,.6);padding:1px 6px;transform:translateY(-50%)}
 @media(max-width:620px){.tag{font-size:10px;padding:0 4px}.tag .rl{display:none}.bub{font-size:12px;max-width:150px;bottom:20px}.room{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.bub{transition:none}}
@@ -431,20 +434,43 @@ const doneList=()=>S.tasks.filter(T=>T.status==='xong').sort((a,b)=>String((b.st
 const checked=()=>{try{return JSON.parse(localStorage.getItem(CHK_KEY)||'[]')}catch(e){return []}};
 const unchecked=()=>{const c=checked();return doneList().filter(T=>!c.includes(T.id))};
 function markChecked(){try{localStorage.setItem(CHK_KEY,JSON.stringify(doneList().map(T=>T.id)))}catch(e){}renderResults()}
+/* ---------- hộp thư GitHub (bản danhntd.github.io) ---------- */
+const INBOX='danhntd/office-inbox',TK='office-gh-token';
+const ghTok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}};
+async function gh(path,opt){const r=await fetch('https://api.github.com'+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+ghTok(),'X-GitHub-Api-Version':'2022-11-28',...(opt&&opt.body?{'Content-Type':'application/json'}:{})}});if(!r.ok)throw new Error(r.status===401?'Token không hợp lệ':r.status===404||r.status===403?'Token chưa có quyền với hộp thư':'GitHub lỗi '+r.status);return r.json()}
+const ibody=o=>'Gửi từ trang Văn phòng AI agent. Claude đọc mục này vào đầu mỗi giờ (7h–23h).\n\n```json\n'+JSON.stringify(o,null,1)+'\n```';
+async function inboxSend(o,title){
+ if(ghTok()){await gh('/repos/'+INBOX+'/issues',{method:'POST',body:JSON.stringify({title,body:ibody(o)})});return 'sent'}
+ window.open('https://github.com/'+INBOX+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(ibody(o)),'_blank','noopener');return 'opened';
+}
+async function inboxLoad(){
+ if(db||!ghTok())return;
+ try{const L=await gh('/repos/'+INBOX+'/issues?state=open&per_page=50');
+  L.forEach(i=>{const m=/```json\n([\s\S]*?)\n```/.exec(i.body||'');if(!m)return;let o;try{o=JSON.parse(m[1])}catch(e){return}
+   if(o.type==='answer'&&o.taskId)answers[o.taskId]={...o,handled:false};
+   if(o.type==='task'&&!dbTasks.some(t=>t.id===o.id))dbTasks.push({id:o.id,title:o.title,note:o.note||'',src:o.src||'form',status:'moi',created:o.at})});
+  refresh();renderDecs();resKey='';renderResults();
+ }catch(e){inboxMsg('Không đọc được hộp thư: '+e.message)}
+}
+function inboxMsg(t){const e=$('ibstat');if(e)e.textContent=t}
+function inboxHtml(){if(db)return '';const has=!!ghTok();
+ return `<div class="inbox"><p class="note">${has?'✓ Đã kết nối hộp thư: bấm chọn là gửi luôn cho Claude.':'Chưa dán token: bấm chọn sẽ mở GitHub điền sẵn, anh bấm Submit.'} Claude đọc vào đầu mỗi giờ, 7h–23h.</p><details><summary>${has?'Đổi hoặc gỡ token':'Dán token để bấm là gửi'}</summary><label class="sr" for="ghtok">Token GitHub</label><input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…"><div class="ibb"><button class="btn" id="ghsave">Lưu trên máy này</button>${has?'<button class="btn" id="ghdel">Gỡ token</button>':''}</div><p class="note" id="ibstat" aria-live="polite"></p></details></div>`}
 function needHtml(T){
  if(T.status!=='cho'||!T.need)return '';const n=T.need,a=answers[T.id];
- const ro=!db;
+ const ro=false;
  let st='';
  if(a&&a.handled)st=`<p class="ans ok">✓ Claude đã làm theo lựa chọn “${esc(a.label)}”${a.reply?': '+esc(a.reply):''}</p>`;
+ else if(a&&a.opened)st=`<p class="ans">Đã mở GitHub với lựa chọn “${esc(a.label)}”. Anh bấm Submit ở tab đó để gửi.</p>`;
  else if(a)st=`<p class="ans">Anh đã chọn “${esc(a.label)}”${a.note?' · ghi chú: '+esc(a.note):''}. Claude sẽ nhận và làm ở lần kiểm tra tới (đầu mỗi giờ, 7h–23h).</p>`;
- return `<div class="need" data-task="${esc(T.id)}"><p class="nq">${esc(n.q)}${n.link?` <a href="${esc(n.link)}" target="_blank" rel="noopener">Mở tài liệu</a>`:''}</p>${st}<div class="opts">${n.opts.map((o,i)=>`<button class="opt${i===n.rec?' rec':''}${a&&a.choice===i?' picked':''}" data-ans="${esc(T.id)}" data-i="${i}"${ro?' disabled':''}>${i===n.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div>${ro?'<p class="note">Bản này chỉ để xem. Muốn chọn, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':`<label class="sr" for="nt-${esc(T.id)}">Ghi chú</label><textarea class="nt" id="nt-${esc(T.id)}" rows="1" placeholder="Ghi chú thêm cho Claude (không bắt buộc)">${esc(a&&!a.handled?a.note||'':'')}</textarea>`}</div>`;
+ return `<div class="need" data-task="${esc(T.id)}"><p class="nq">${esc(n.q)}${n.link?` <a href="${esc(n.link)}" target="_blank" rel="noopener">Mở tài liệu</a>`:''}</p>${st}<div class="opts">${n.opts.map((o,i)=>`<button class="opt${i===n.rec?' rec':''}${a&&a.choice===i?' picked':''}" data-ans="${esc(T.id)}" data-i="${i}"${ro?' disabled':''}>${i===n.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div>${`<label class="sr" for="nt-${esc(T.id)}">Ghi chú</label><textarea class="nt" id="nt-${esc(T.id)}" rows="1" placeholder="Ghi chú thêm cho Claude (không bắt buộc)">${esc(a&&!a.handled?a.note||'':'')}</textarea>`}</div>`;
 }
 async function answerTask(id,i,note){
  const T=S.tasks.find(x=>x.id===id);if(!T||!T.need)throw new Error('Không tìm thấy việc đang chờ');
- if(!db)throw new Error('Chỉ chọn được trên bản claude.ai');
  if(!(i>=0&&i<T.need.opts.length))throw new Error('Lựa chọn không hợp lệ');
  const v={title:T.title,q:T.need.q,choice:i,label:T.need.opts[i],note:String(note||''),at:new Date().toISOString(),handled:false};
- await db.doc('answers/'+id).set(v);answers[id]=v;
+ if(db)await db.doc('answers/'+id).set(v);
+ else{const r=await inboxSend({type:'answer',taskId:id,...v},'[Chọn] '+short(T.title,50)+': '+short(v.label,50));if(r==='opened')v.opened=true}
+ answers[id]=v;
  const who=(curStep(T)||{}).who||T.owner;say(who,'Đã nhận: '+short(v.label,40),4);burst(who,'#ffb02e');
  renderDecs();resKey='';renderResults();
 }
@@ -882,7 +908,7 @@ function renderDecs(){
  const who=d=>{const a=AM[d.agent]||AM.lead;return `<p class="who"><span class="dot" style="background:${a.color}"></span>${esc(a.name)} · ${esc(a.role)} hỏi</p>`};
  box.innerHTML=wt.map(T=>`<article class="dc" data-agent="${esc((curStep(T)||{}).who||T.owner)}"><p class="who"><span class="dot" style="background:${AM[(curStep(T)||{}).who||T.owner].color}"></span>${esc(nm((curStep(T)||{}).who||T.owner))} cần anh chọn · <button class="link" data-res="${esc(T.id)}">${esc(short(T.title,48))}</button></p>${needHtml(T)}</article>`).join('')+(pend.map(d=>`<article class="dc" data-agent="${esc(AM[d.agent]?d.agent:'lead')}">${who(d)}<h3>${esc(d.q)}</h3>${d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:''}<div class="opts">${(d.opts||[]).map((o,i)=>`<button class="opt${i===d.rec?' rec':''}"${ro?' disabled':''} data-d="${esc(d.id)}" data-i="${i}">${i===d.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div></article>`).join('')||(wt.length?'':'<p class="empty">Không có việc nào đang chờ anh chọn.</p>'))
   +done.slice(-5).reverse().map(d=>`<div class="dc done-dc"><span>${esc(d.q)}</span><b>${esc((d.opts||[])[d.chosen]??'')}</b>${ro?'':`<button class="link" data-edit="${esc(d.id)}">Đổi</button>`}</div>`).join('')
-  +(ro?'<p class="note">Bản này chỉ để xem. Muốn chọn hoặc đổi, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':'');
+  +inboxHtml()+(ro&&pend.length?'<p class="note">Thẻ quyết định cũ chỉ chọn được trên bản claude.ai. Muốn chọn hoặc đổi, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':'');
 }
 async function choose(id,i){
  const d=decs.find(x=>x.id===id);if(!d||!db)throw new Error('Không tìm thấy thẻ quyết định');
@@ -902,8 +928,11 @@ async function addDec(x){
 }
 async function newTask(title,note,src){
  title=short(title,80);
- if(!db){$('assignnote').innerHTML='Bản này chỉ để xem. Giao việc ở <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener">bản trên claude.ai</a> hoặc nhắn trong dự án My Assistant.';return {title,da_luu:false}}
  const id='t'+Date.now();
+ if(!db){const at=new Date().toISOString();const r=await inboxSend({type:'task',id,title,note:note||'',src,at},'[Việc] '+title);
+  if(r==='sent'){dbTasks.push({id,title,note:note||'',src,status:'moi',created:at});refresh();$('assignnote').textContent='Đã gửi vào hộp thư. Claude nhận vào đầu giờ tới (7h–23h).'}
+  else $('assignnote').textContent='Đã mở GitHub điền sẵn việc này, anh bấm Submit để gửi.';
+  return {title,da_luu:r==='sent'}}
  await db.doc('tasks/'+id).set({title,note:note||'',src,status:'moi',created:new Date().toISOString()});
  $('assignnote').textContent='Đã ghi việc. Phiên Claude trong dự án sẽ nhận và cập nhật tiến độ ở đây.';
  return {title,da_luu:true};
@@ -953,7 +982,7 @@ async function send(text){
  say('lead','Để em xem…');
  if(!sample){
   await newTask(text,'','chat');
-  const bm={id:'m'+(Date.now()+1),role:'assistant',text:db?'Em đã ghi việc này vào bảng. Khung chat với Claude chưa bật ở chế độ xem này nên em chỉ nhận việc, chưa trả lời được.':'Bản này chỉ để xem, em chưa nhận được tin. Anh nhắn ở bản claude.ai nhé.',at:Date.now()+1};
+  const bm={id:'m'+(Date.now()+1),role:'assistant',text:db?'Em đã ghi việc này vào bảng. Khung chat với Claude chưa bật ở chế độ xem này nên em chỉ nhận việc, chưa trả lời được.':(ghTok()?'Em đã gửi tin này vào hộp thư như một việc mới. Claude sẽ nhận vào đầu giờ tới.':'Em đã mở GitHub điền sẵn tin này thành việc mới, anh bấm Submit để gửi.'),at:Date.now()+1};
   msgs.push(bm);renderMsgs();saveMsg(bm);
  }else{
   const bm={id:'m'+(Date.now()+1),role:'assistant',text:'',at:Date.now()+1,live:true};
@@ -978,6 +1007,8 @@ document.addEventListener('click',e=>{
  const ed=e.target.closest('[data-edit]');if(ed){decEdit.add(ed.dataset.edit);renderDecs();return}
  const rb=e.target.closest('[data-res]');if(rb){openResults(rb.dataset.res);return}
  const an=e.target.closest('[data-ans]');if(an){const box=an.closest('.need');const nt=box&&box.querySelector('.nt');box.querySelectorAll('[data-ans]').forEach(b=>b.disabled=true);answerTask(an.dataset.ans,Number(an.dataset.i),nt?nt.value.trim():'').then(()=>{if($('rdlg').open)openResults(an.dataset.ans)}).catch(err=>{box.querySelectorAll('[data-ans]').forEach(b=>b.disabled=false);const p=document.createElement('p');p.className='ans err';p.textContent='Chưa lưu được: '+(err&&err.message||'thử lại');box.append(p)});return}
+ if(e.target.closest('#ghsave')){const v=$('ghtok').value.trim();if(!v){inboxMsg('Anh dán token vào ô trên nhé.');return}try{localStorage.setItem(TK,v)}catch(err){}inboxMsg('Đang kiểm tra…');gh('/repos/'+INBOX).then(()=>{renderDecs();inboxLoad()}).catch(err=>{try{localStorage.removeItem(TK)}catch(x){}inboxMsg('Chưa được: '+err.message)});return}
+ if(e.target.closest('#ghdel')){try{localStorage.removeItem(TK)}catch(err){}renderDecs();return}
  const tb=e.target.closest('[data-tab]');if(tb){miniTab=tb.dataset.tab;renderResults();return}
  if(e.target.closest('#meetbtn,#rall')){openResults();return}
  if(e.target.closest('#rclose')){$('rdlg').close();return}
@@ -1001,7 +1032,7 @@ function start(d){
 }
 async function connect(){
  const cl=window.claude;
- if(!cl||!cl.use){decLoaded=true;renderDecs();$('chatnote').innerHTML='Bản này chỉ để xem. Muốn chat hoặc giao việc, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.';return}
+ if(!cl||!cl.use){decLoaded=true;renderDecs();inboxLoad();$('chatnote').innerHTML='Ở bản này, tin nhắn được gửi thành việc mới vào hộp thư. Muốn trò chuyện trực tiếp với Claude, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.';return}
  const tm=setTimeout(()=>{if(!decs.length){decLoaded=true;renderDecs()}},10000);
  cl.use('sample').then(s=>{sample=s;if(!s)$('chatnote').textContent='Chat với Claude chưa bật ở chế độ xem này; tin nhắn sẽ được ghi thành việc.'}).catch(()=>{});
  try{db=await cl.use('db')}catch(e){db=null}
