@@ -94,6 +94,7 @@ body.guest .tag{pointer-events:none}
 .inbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.inbox summary{cursor:pointer;font-weight:600;color:var(--acc);font-size:14px;margin-top:6px}
 .inbox input{width:100%;margin-top:8px;font:inherit;font-size:15px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
 .ibb{display:flex;gap:8px;margin-top:8px}
+.live{font-size:12px;color:#2fb36a;font-weight:600;display:block}
 .room{position:absolute;font-size:12px;font-weight:700;color:#fff;background:rgba(28,26,34,.6);padding:1px 6px;transform:translateY(-50%)}
 @media(max-width:620px){.tag{font-size:10px;padding:0 4px}.tag .rl{display:none}.bub{font-size:12px;max-width:150px;bottom:20px}.room{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.bub{transition:none}}
@@ -215,7 +216,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
   </div>
   <div class="ctl">
    <div class="clock" id="clk">--:--<small>giờ Việt Nam</small></div>
-   <span class="upd" id="upd"></span>
+   <span class="upd" id="upd"></span><span class="live" id="live"></span>
   </div>
  </div>
 </header>
@@ -451,6 +452,31 @@ async function inboxLoad(){
    if(o.type==='task'&&!dbTasks.some(t=>t.id===o.id))dbTasks.push({id:o.id,title:o.title,note:o.note||'',src:o.src||'form',status:'moi',created:o.at})});
   refresh();renderDecs();resKey='';renderResults();
  }catch(e){inboxMsg('Không đọc được hộp thư: '+e.message)}
+}
+/* ---------- tải dữ liệu mới: 5 giây khi đang xem, 15 phút khi ẩn tab ---------- */
+let liveKey=null,liveT=null,liveLast=0,inboxLast=0;
+async function liveInit(){
+ if(window.claude||document.body.classList.contains('guest'))return;
+ let k=null;try{k=sessionStorage.getItem('office-k')||localStorage.getItem('office-key')}catch(e){}
+ if(!k)return;
+ try{liveKey=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])}catch(e){return}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')livePoll()});
+ livePoll();
+}
+async function livePoll(){
+ clearTimeout(liveT);
+ const vis=document.visibilityState==='visible';
+ try{
+  const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});
+  if(r.ok){const E=await r.json(),u8=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(E.i)},liveKey,u8(E.c));
+   const N=JSON.parse(new TextDecoder().decode(pt));
+   if(N.updated!==DATA.updated){DATA.updated=N.updated;DATA.tasks=N.tasks||[];DATA.decisions=N.decisions||[];if(!db)decs=DATA.decisions.slice();refresh();renderDecs();resKey='';renderResults();$('upd').textContent='Cập nhật '+fmtAt(DATA.updated)}}
+  liveLast=Date.now();
+ }catch(e){}
+ if(vis&&ghTok()&&Date.now()-inboxLast>60000){inboxLast=Date.now();inboxLoad()}
+ $('live').textContent=vis?'● Trực tiếp · 5 giây/lần':'';
+ liveT=setTimeout(livePoll,vis?5000:900000);
 }
 function inboxMsg(t){const e=$('ibstat');if(e)e.textContent=t}
 function inboxHtml(){if(db)return '';const has=!!ghTok();
@@ -1032,7 +1058,7 @@ function start(d){
 }
 async function connect(){
  const cl=window.claude;
- if(!cl||!cl.use){decLoaded=true;renderDecs();inboxLoad();$('chatnote').innerHTML='Ở bản này, tin nhắn được gửi thành việc mới vào hộp thư. Muốn trò chuyện trực tiếp với Claude, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.';return}
+ if(!cl||!cl.use){decLoaded=true;renderDecs();inboxLoad();liveInit();$('chatnote').innerHTML='Ở bản này, tin nhắn được gửi thành việc mới vào hộp thư. Muốn trò chuyện trực tiếp với Claude, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.';return}
  const tm=setTimeout(()=>{if(!decs.length){decLoaded=true;renderDecs()}},10000);
  cl.use('sample').then(s=>{sample=s;if(!s)$('chatnote').textContent='Chat với Claude chưa bật ở chế độ xem này; tin nhắn sẽ được ghi thành việc.'}).catch(()=>{});
  try{db=await cl.use('db')}catch(e){db=null}
