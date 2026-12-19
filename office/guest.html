@@ -109,6 +109,10 @@ body.guest .tag{pointer-events:none}
 .tag.boss{background:#3a2a10;border-bottom-color:#e3c26b}
 .assign{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 4px 0;color:#e9e3f2}
 .assign label{font-weight:700;font-size:15px}
+.assign select{font:inherit;font-size:15px;min-height:44px;padding:0 8px;border:2px solid #e9e3f2;background:#1c1a22;color:#fff;border-radius:0;max-width:200px}
+.assign.pick{animation:pk .9s}@keyframes pk{0%{box-shadow:0 0 0 0 var(--acc)}50%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+.side .rescard{display:flex;flex-direction:column;max-height:var(--oh,640px);min-height:320px}.side .rescard #rlist{flex:1;min-height:0;overflow:auto;padding-right:4px;margin-bottom:8px}
+.board .col{max-height:560px;overflow:auto;padding-right:4px}
 .assign input{flex:1;min-width:180px;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid #e9e3f2;background:#1c1a22;color:#fff;border-radius:0}
 .assign input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .assign .send{border-radius:0;min-height:44px}
@@ -234,9 +238,11 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
       <div class="ovl" id="ovl"></div>
      </div>
      <form class="assign" id="assignf">
-      <label for="assign">Sếp giao việc</label>
-      <input id="assign" autocomplete="off" placeholder="Ví dụ: tóm tắt tin AI tuần này từ VnExpress">
-      <button class="send" type="submit">Giao</button>
+      <label for="to">Gửi tới</label>
+      <select id="to"></select>
+      <label for="assign" class="sr">Nội dung</label>
+      <input id="assign" autocomplete="off" placeholder="Giao việc, hỏi tình hình hoặc nhắn riêng. Gõ @Tên để gửi cho một agent">
+      <button class="send" type="submit">Gửi</button>
      </form>
      <div class="hud">
       <div class="legend"><span><i class="k" style="background:#ffd447"></i>Sếp mới giao</span><span><i class="k" style="background:#7fd0ff"></i>Đang làm</span><span><i class="k" style="background:#ffb02e"></i>Chờ anh duyệt</span><span><i class="k" style="background:#b6f09c"></i>Xong</span><span>☕ Rảnh thì đi pha cà phê</span></div>
@@ -244,27 +250,27 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
      </div>
     </div>
     <section class="card think" aria-labelledby="h-think">
-     <h2 id="h-think">Đang làm gì, tới bước nào</h2>
-     <p class="sub" id="think-sub">Từng bước của các việc đang chạy. Bấm vào một nhân vật để xem riêng người đó.</p>
+     <h2 id="h-think">Tiến độ đang thực hiện</h2>
+     <p class="sub" id="think-sub">Các bước của những việc đang chạy. Chọn một agent để xem riêng và giao việc trực tiếp cho người đó.</p>
      <div id="think"></div>
     </section>
-    <p class="sample">Mọi việc ở đây là việc thật. Kết quả nằm trong từng thẻ ở “Bảng việc”; các phiên Claude trong dự án cập nhật tiến độ sau mỗi bước.</p>
+    <p class="sample">Mọi dữ liệu trên trang là việc thật. Tiến độ được cập nhật sau từng bước; việc và ý kiến gửi từ trang được tiếp nhận vào đầu mỗi giờ, 7h–23h.</p>
    </div>
 
    <div class="side">
-    <section class="card" aria-labelledby="h-res">
+    <section class="card rescard" aria-labelledby="h-res">
      <h2 id="h-res">Bảng việc <span class="newb" id="nres" hidden></span></h2>
-     <p class="sub">Bấm một việc để xem chi tiết và kết quả.</p>
+     <p class="sub">Chọn một việc để xem chi tiết và kết quả bàn giao.</p>
      <div class="mtabs" id="mtabs" role="group" aria-label="Lọc theo trạng thái"></div>
      <div id="rlist"></div>
      <button class="btn ghost" id="rall">Xem tất cả kết quả đã xong</button>
     </section>
     <section class="card" aria-labelledby="h-dec">
      <h2 id="h-dec">Cần anh quyết định <span class="count" id="ndec"></span></h2>
-     <p class="sub">Bấm một lựa chọn; agent đọc lại ở lần chạy kế tiếp.</p>
+     <p class="sub">Chọn một phương án hoặc gửi ý kiến riêng; agent phụ trách tiếp nhận ở lượt xử lý kế tiếp.</p>
      <div id="dec"><p class="empty">Đang tải hộp quyết định…</p></div>
     </section>
-    <section class="card" aria-labelledby="h-chat">
+    <section class="card" aria-labelledby="h-chat" hidden>
      <h2 id="h-chat"><span class="dot" style="background:#e5533d"></span>Chat với Điều phối</h2>
      <p class="sub">Giao việc, hỏi tình hình, hoặc trả lời thẻ quyết định bằng lời.</p>
      <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -292,7 +298,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
   <div class="lower">
    <section class="card" aria-labelledby="h-board">
     <h2 id="h-board">Bảng việc</h2>
-    <p class="sub">Việc thật anh giao. Bấm “Xem kết quả” để đọc thành phẩm.</p>
+    <p class="sub">Toàn bộ việc theo trạng thái. Chọn “Xem kết quả” để đọc sản phẩm bàn giao.</p>
     <div class="board" id="board"></div>
    </section>
    <section class="card" aria-labelledby="h-log">
@@ -374,7 +380,7 @@ function norm(t){
 }
 function merge(){
  const known=new Set(DATA.tasks.map(t=>String(t.id)));
- const extra=dbTasks.filter(t=>!known.has(t.id)).map(t=>({id:t.id,title:t.title,ask:t.note||'',src:t.src==='chat'?'Giao qua chat':'Giao trên trang',assigned:t.created,status:STN[t.status]?t.status:'moi',owner:t.owner||'lead',team:['lead'],steps:t.steps}));
+ const extra=dbTasks.filter(t=>!known.has(t.id)).map(t=>({id:t.id,title:t.title,ask:t.note||'',src:t.src==='chat'?'Giao qua chat':'Giao trên trang',assigned:t.created,status:STN[t.status]?t.status:'moi',owner:t.owner||'lead',team:[...new Set(['lead',t.owner||'lead'])],steps:t.steps}));
  return [...DATA.tasks,...extra].map(norm).sort((a,b)=>String(b.assigned).localeCompare(String(a.assigned)));
 }
 const curStep=T=>T.steps[T.ci]||null;
@@ -455,7 +461,7 @@ async function inboxLoad(){
  try{const L=await gh('/repos/'+INBOX+'/issues?state=open&per_page=50');
   L.forEach(i=>{const m=/```json\n([\s\S]*?)\n```/.exec(i.body||'');if(!m)return;let o;try{o=JSON.parse(m[1])}catch(e){return}
    if(o.type==='answer'&&o.taskId)answers[o.taskId]={...o,handled:false};
-   if(o.type==='task'&&!dbTasks.some(t=>t.id===o.id))dbTasks.push({id:o.id,title:o.title,note:o.note||'',src:o.src||'form',status:'moi',created:o.at})});
+   if(o.type==='task'&&!dbTasks.some(t=>t.id===o.id))dbTasks.push({id:o.id,title:o.title,note:o.note||'',src:o.src||'form',status:'moi',created:o.at,owner:o.to||'lead'})});
   refresh();renderDecs();resKey='';renderResults();
  }catch(e){inboxMsg('Không đọc được hộp thư: '+e.message)}
 }
@@ -906,7 +912,7 @@ function ui(){
  $('st').innerHTML=`<span><b>${busy}</b>/6 agent đang làm việc anh giao</span><span><b>${open.length}</b> việc đang mở</span><span><b>${wait}</b> việc chờ anh</span><span><b>${S.tasks.filter(t=>t.status==='xong').length}</b> việc xong</span>`;
  AG.forEach(a=>{const r=$('ro-'+a.id),g2=S.ag[a.id];r.querySelector('.st').textContent=stat(a.id);r.querySelector('.pb i').style.width=(g2.prog!=null?Math.round(g2.prog*100):0)+'%';r.classList.toggle('sel',S.sel===a.id);r.setAttribute('aria-pressed',S.sel===a.id)});
  const card=T=>`<div class="tk st-${T.status}"><h4>${esc(T.title)}</h4><p>${esc(stLine(T))}</p><div class="steps">${T.steps.map((s,j)=>`<i class="${s.done?'ok':j===T.ci&&T.status==='dang'?'now':''}"></i>`).join('')}</div><p class="meta">${T.team.map(w=>`<span class="dot" title="${esc(AM[w].name)}" style="background:${AM[w].color};margin-right:3px"></span>`).join('')} ${esc(T.src)}${T.assigned?' · '+esc(fmtAt(T.assigned)):''}</p>${resHtml(T)}</div>`;
- const cols=['moi','dang','cho','xong'].map(k=>{const L=S.tasks.filter(t=>t.status===k);return `<div class="col"><h3>${STN[k]} <b>${L.length}</b></h3>${L.map(card).join('')||`<p class="empty">${k==='moi'?'Trống. Giao việc ở ô dưới văn phòng.':k==='cho'?'Không có gì chờ anh.':'Trống.'}</p>`}</div>`}).join('');
+ const cols=['moi','dang','cho','xong'].map(k=>{const L=S.tasks.filter(t=>t.status===k);return `<div class="col"><h3>${STN[k]} <b>${L.length}</b></h3>${L.map(card).join('')||`<p class="empty">${k==='moi'?'Chưa có việc mới. Giao việc ở ô dưới văn phòng.':k==='cho'?'Không có gì chờ anh.':'Trống.'}</p>`}</div>`}).join('');
  if(cols!==boardKey){boardKey=cols;$('board').innerHTML=cols}
  const key=S.log.length+'|'+S.sel;
  if(key!==lastLog||logDirty){lastLog=key;logDirty=false;
@@ -933,6 +939,7 @@ function renderThink(){
 }
 function select(id){
  S.sel=S.sel===id?null:id;logDirty=true;ui();
+ if(id!=='boss'&&!document.body.classList.contains('guest'))setTo(S.sel,true);
  if(S.sel&&id!=='boss'&&pendingDec(id)){const c=document.querySelector(`.dc[data-agent="${id}"]`);if(c){c.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}}
 }
 function hit(ev){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*768,y=(ev.clientY-r.top)/r.height*384;let best=null,bd=1e9;ALL.forEach(a=>{const s=S.ag[a.id],dx=x-s.px,dy=y-(s.py-24);const d=Math.hypot(dx,dy*0.6);if(d<22&&d<bd){bd=d;best=a.id}});return best}
@@ -981,15 +988,15 @@ async function addDec(x){
  await db.doc('decisions/'+id).set({q:String(x.cau_hoi),ctx:String(x.boi_canh||''),agent:'lead',opts,rec:Number.isInteger(x.de_xuat)?x.de_xuat:0,created:new Date().toISOString(),chosen:null});
  return id;
 }
-async function newTask(title,note,src){
- const full=String(title);title=short(title,80);if(full.length>80&&!note)note=full;
+async function newTask(title,note,src,to){
+ to=to||'';const full=String(title);title=short(title,80);if(full.length>80&&!note)note=full;
  const id='t'+Date.now();
- if(!db){const at=new Date().toISOString();const r=await inboxSend({type:'task',id,title,note:note||'',src,at},'[Việc] '+title);
-  if(r==='sent'){dbTasks.push({id,title,note:note||'',src,status:'moi',created:at});refresh();$('assignnote').textContent='Đã gửi vào hộp thư. Claude nhận vào đầu giờ tới (7h–23h).'}
+ if(!db){const at=new Date().toISOString();const r=await inboxSend({type:'task',id,title,note:note||'',src,at,to},(to?'[Gửi '+nm(to)+'] ':'[Việc] ')+title);
+  if(r==='sent'){dbTasks.push({id,title,note:note||'',src,status:'moi',created:at,owner:to||'lead'});refresh();$('assignnote').textContent='Đã gửi'+(to?' cho '+nm(to):'')+'. Việc được tiếp nhận vào đầu giờ tới (7h–23h); kết quả hiện ở Bảng việc.'}
   else $('assignnote').textContent='Đã mở GitHub điền sẵn việc này, anh bấm Submit để gửi.';
   return {title,da_luu:r==='sent'}}
- await db.doc('tasks/'+id).set({title,note:note||'',src,status:'moi',created:new Date().toISOString()});
- $('assignnote').textContent='Đã ghi việc. Phiên Claude trong dự án sẽ nhận và cập nhật tiến độ ở đây.';
+ await db.doc('tasks/'+id).set({title,note:note||'',src,status:'moi',created:new Date().toISOString(),owner:to||'lead',to});
+ $('assignnote').textContent='Đã ghi'+(to?' cho '+nm(to):'')+'. Tiến độ và kết quả sẽ hiện ở Bảng việc.';
  return {title,da_luu:true};
 }
 function renderMsgs(){
@@ -1058,7 +1065,7 @@ async function send(text){
 document.addEventListener('click',e=>{
  const ag=e.target.closest('.tag,.ro');if(ag){select(ag.dataset.id);return}
  if(e.target.closest('#clr')){S.sel=null;logDirty=true;ui();return}
- const o=e.target.closest('.opt[data-d]');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('chatnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
+ const o=e.target.closest('.opt[data-d]');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('assignnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
  const ed=e.target.closest('[data-edit]');if(ed){decEdit.add(ed.dataset.edit);renderDecs();return}
  const rb=e.target.closest('[data-res]');if(rb){openResults(rb.dataset.res);return}
  const ns=e.target.closest('[data-note]');if(ns){sendNote(ns.closest('.need'));return}
@@ -1075,7 +1082,14 @@ document.addEventListener('click',e=>{
 $('chatf').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value;$('msg').value='';$('msg').style.height='';send(v)});
 $('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('chatf').requestSubmit()}});
 $('msg').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'});
-$('assignf').addEventListener('submit',e=>{e.preventDefault();const v=$('assign').value.trim();if(!v)return;$('assign').value='';newTask(v,'','form').catch(()=>{$('assignnote').textContent='Chưa lưu được, anh thử lại.'})});
+const fold=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+function parseTo(v){const m=v.match(/^@(\S+)\s*/);if(!m)return null;const k=fold(m[1]);const a=AG.find(a=>fold(a.name)===k||fold(a.role).replace(/\s/g,'')===k);return a?{to:a.id,text:v.slice(m[0].length)}:null}
+function setTo(id,focus){const sel=$('to');if(!sel)return;sel.value=id&&AG.some(a=>a.id===id)?id:'';if(focus){const f=$('assignf');f.classList.remove('pick');void f.offsetWidth;f.classList.add('pick');f.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});$('assign').focus({preventScroll:true});$('assign').placeholder=sel.value?'Nhắn hoặc giao việc cho '+nm(sel.value)+'…':'Giao việc, hỏi tình hình hoặc nhắn riêng. Gõ @Tên để gửi cho một agent'}}
+$('to').innerHTML='<option value="">Cả đội (Minh điều phối)</option>'+AG.map(a=>`<option value="${a.id}">${esc(a.name)} · ${esc(a.role)}</option>`).join('');
+$('to').addEventListener('change',()=>setTo($('to').value,true));
+$('assignf').addEventListener('submit',e=>{e.preventDefault();let v=$('assign').value.trim();if(!v)return;let to=$('to').value;const p=parseTo(v);if(p){to=p.to;v=p.text.trim();if(!v)return setTo(to,true)}$('assign').value='';if(to)say(to,'Dạ em nhận: '+short(v,36),4);newTask(v,'','form',to).catch(()=>{$('assignnote').textContent='Chưa gửi được, anh thử lại.'})});
+function fitSide(){const o=$('office'),st=document.querySelector('.stage');if(!o||!st)return;const g=o.closest('.game');const h=Math.round((g||o).getBoundingClientRect().height);if(innerWidth>1040&&h>200)st.style.setProperty('--oh',h+'px');else st.style.removeProperty('--oh')}
+fitSide();addEventListener('resize',fitSide);if(window.ResizeObserver)new ResizeObserver(fitSide).observe(document.querySelector('.game')||$('office'));
 addEventListener('claude:export',e=>e.detail.setRows('#log',S.log.map(l=>({'Giờ':fmtAt(l.at),'Từ':l.f?nm(l.f):'Hệ thống','Tới':l.to?nm(l.to):'','Nội dung':l.x,'Việc':l.k||''}))));
 
 function start(d){
