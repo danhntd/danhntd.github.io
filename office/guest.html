@@ -484,6 +484,20 @@ async function livePoll(){
  $('live').textContent=vis?'● Trực tiếp · 5 giây/lần':'';
  liveT=setTimeout(livePoll,vis?5000:900000);
 }
+/* ---------- claude.ai: đọc data.json trong thư mục dự án, 5 giây khi đang xem ---------- */
+let filesNs=null,filesT=null,filesRev='';
+function filesInit(f){filesNs=f;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')filesPoll()});filesPoll()}
+async function filesPoll(){
+ clearTimeout(filesT);const vis=document.visibilityState==='visible';let wait=vis?5000:900000;
+ try{
+  const r=await filesNs.read('van-phong-ai/data.json');
+  if(r.revision!==filesRev){filesRev=r.revision;const N=JSON.parse(new TextDecoder().decode(r.bytes));
+   if(N&&N.updated&&N.updated!==DATA.updated){DATA.updated=N.updated;DATA.tasks=N.tasks||[];DATA.decisions=N.decisions||[];if(!db)decs=DATA.decisions.slice();refresh();renderDecs();resKey='';renderResults();$('upd').textContent='Cập nhật '+fmtAt(DATA.updated)}}
+  $('live').textContent=vis?'● Trực tiếp · 5 giây/lần':'';
+ }catch(e){const c=e&&e.code;if(c==='not_granted'||c==='bad_request'){$('live').textContent='';return}
+  if(c==='rate_limited')wait=Math.max(wait,e.retryAfterMs||10000);else if(c!=='changed')wait=Math.max(wait,30000)}
+ filesT=setTimeout(filesPoll,wait);
+}
 function inboxMsg(t){const e=$('ibstat');if(e)e.textContent=t}
 function inboxHtml(){if(db)return '';const has=!!ghTok();
  return `<div class="inbox"><p class="note">${has?'✓ Đã kết nối hộp thư: bấm chọn là gửi luôn cho Claude.':'Chưa dán token: bấm chọn sẽ mở GitHub điền sẵn, anh bấm Submit.'} Claude đọc vào đầu mỗi giờ, 7h–23h.</p><details><summary>${has?'Đổi hoặc gỡ token':'Dán token để bấm là gửi'}</summary><label class="sr" for="ghtok">Token GitHub</label><input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…"><div class="ibb"><button class="btn" id="ghsave">Lưu trên máy này</button>${has?'<button class="btn" id="ghdel">Gỡ token</button>':''}</div><p class="note" id="ibstat" aria-live="polite"></p></details></div>`}
@@ -1077,6 +1091,7 @@ async function connect(){
  const cl=window.claude;
  if(!cl||!cl.use){decLoaded=true;renderDecs();inboxLoad();liveInit();if(!document.body.classList.contains('guest'))$('logout').hidden=false;$('chatnote').innerHTML='Ở bản này, tin nhắn được gửi thành việc mới vào hộp thư. Muốn trò chuyện trực tiếp với Claude, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.';return}
  const tm=setTimeout(()=>{if(!decs.length){decLoaded=true;renderDecs()}},10000);
+ cl.use('files').then(f=>{if(f)filesInit(f)}).catch(()=>{});
  cl.use('sample').then(s=>{sample=s;if(!s)$('chatnote').textContent='Chat với Claude chưa bật ở chế độ xem này; tin nhắn sẽ được ghi thành việc.'}).catch(()=>{});
  try{db=await cl.use('db')}catch(e){db=null}
  if(!db){clearTimeout(tm);decLoaded=true;renderDecs();return}
