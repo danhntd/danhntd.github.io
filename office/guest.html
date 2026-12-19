@@ -114,7 +114,7 @@ body.guest .tag{pointer-events:none}
 .assign select{font:inherit;font-size:15px;min-height:44px;padding:0 8px;border:2px solid #e9e3f2;background:#1c1a22;color:#fff;border-radius:0;max-width:200px}
 .assign.pick{animation:pk .9s}@keyframes pk{0%{box-shadow:0 0 0 0 var(--acc)}50%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 .side .rescard{display:flex;flex-direction:column;max-height:var(--oh,640px);min-height:320px}.side .rescard #rlist{flex:1;min-height:0;overflow:auto;padding-right:4px;margin-bottom:8px}
-.board .col{max-height:560px;overflow:auto;padding-right:4px}
+.board .col{max-height:440px;overflow:auto}
 .assign input{flex:1;min-width:180px;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid #e9e3f2;background:#1c1a22;color:#fff;border-radius:0}
 .assign input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .assign .send{border-radius:0;min-height:44px}
@@ -175,9 +175,19 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
 .ro .st{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ro .pb{grid-column:2;height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
 .ro .pb i{display:block;height:100%;background:var(--c)}
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:980px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.board{grid-template-columns:minmax(0,1fr)}}
+.board{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px}
+.bact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bact .col{background:var(--soft);border-radius:14px;padding:12px;min-height:96px}.bact .col .tk{background:var(--panel)}
+.bact .empty{margin:0;font-size:14px}
+.kd{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#b9b4c2}.st-moi .kd{background:#ffd447}.st-dang .kd{background:#7fd0ff}.st-cho .kd{background:#ffb02e}.bdone .kd{background:#2fb36a}
+.bdone h3{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600}.bdone h3 b{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.dk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:74px}
+.dk:hover{border-color:#2fb36a}.dk .ck{width:24px;height:24px;border-radius:50%;background:#2fb36a;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.dk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35}.dk small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.dk .go{grid-column:2;font-size:13px;font-weight:600;color:var(--acc)}
+.bmore{margin-top:10px;width:100%}
+@media(max-width:820px){.bact{grid-template-columns:minmax(0,1fr)}.bact .col{min-height:0}}
 .tk.st-cho{box-shadow:inset 3px 0 0 #ffb02e}.tk.st-dang{box-shadow:inset 3px 0 0 #2f7de1}.tk.st-xong{box-shadow:inset 3px 0 0 #46c37b}
 .tk .meta{margin-top:6px;font-size:12px}
 .res{margin-top:8px;font-size:14px}.res summary{cursor:pointer;font-weight:600;color:var(--acc)}.res p{color:var(--ink);margin:6px 0}.res ol{margin:6px 0 0;padding-left:20px}.res li{margin:4px 0;line-height:1.35}.res a{color:var(--ink)}.res small{color:var(--mut)}
@@ -939,15 +949,21 @@ const pbar=T=>`<div class="pbar st-${T.status}" role="progressbar" aria-valuenow
 const stLine=T=>{const c=curStep(T);if(T.status==='xong'){const l=T.steps.filter(s=>s.at).at(-1);return 'Xong'+(l?' lúc '+fmtAt(l.at):'')}if(T.status==='cho')return 'Chờ anh quyết định: '+(T.need?T.need.q:c?c.text:'');if(T.status==='moi')return 'Giao lúc '+fmtAt(T.assigned)+' · chờ nhận việc';return 'Bước '+(T.ci+1)+'/'+T.steps.length+' · '+nm(c.who)+': '+c.text};
 function resHtml(T){const r=T.result;if(!r||(!r.sum&&!(r.items||[]).length))return '';return `<details class="res"${T.status==='xong'&&S.tasks.indexOf(T)===0?' open':''}><summary>Xem kết quả</summary>${r.sum?`<p>${esc(r.sum)}</p>`:''}${(r.items||[]).length?`<ol>${r.items.map(i=>`<li>${i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(i.t)}</a>`:esc(i.t)}${i.d?` <small>${esc(i.d)}</small>`:''}</li>`).join('')}</ol>`:''}</details>`}
 let lastLog='',boardKey='',rboardKey='',svKey='',svTab='all';
+const boardAll={};
+function bLayout(f,key,card){
+ const dcard=T=>{const l=T.steps.filter(x=>x.at).at(-1);return `<button class="dk" data-open="${esc(T.id)}"><span class="ck">✓</span><span><b>${esc(T.title)}</b><small>${esc(nm(T.owner))}${l?' · '+esc(fmtAt(l.at)):''}${T.steps.length?' · '+T.steps.length+' bước':''}</small></span><span class="go">Xem kết quả ›</span></button>`};
+ const XS=S.tasks.filter(t=>t.status==='xong'&&f(t)),all=boardAll[key],shown=all?XS:XS.slice(0,8);
+ return `<div class="bact">${['moi','dang','cho'].map(k=>{const L=S.tasks.filter(t=>t.status===k&&f(t));return `<div class="col st-${k}"><h3><i class="kd"></i>${STN[k]} <b>${L.length}</b></h3>${L.map(card).join('')||`<p class="empty">${k==='moi'?'Chưa có việc mới.':k==='cho'?'Không có việc chờ anh.':'Không có việc đang chạy.'}</p>`}</div>`}).join('')}</div><div class="bdone"><h3><i class="kd"></i>${STN.xong} <b>${XS.length}</b></h3><div class="dgrid">${shown.map(dcard).join('')||'<p class="empty">Chưa có việc xong.</p>'}</div>${XS.length>8?`<button class="btn ghost bmore" data-more="${key}">${all?'Thu gọn':'Xem thêm '+(XS.length-8)+' việc đã xong'}</button>`:''}</div>`;
+}
 function ui(){
  syncAgents();
  const busy=AG.filter(a=>S.ag[a.id].busy).length,open=S.tasks.filter(t=>t.status!=='xong'),wait=S.tasks.filter(t=>t.status==='cho').length+decs.filter(d=>d.chosen==null).length;
  $('st').innerHTML=`<span><b>${busy}</b>/6 agent đang làm việc anh giao</span><span><b>${open.length}</b> việc đang mở</span><span><b>${wait}</b> việc chờ anh</span><span><b>${S.tasks.filter(t=>t.status==='xong').length}</b> việc xong</span>`;
  AG.forEach(a=>{const r=$('ro-'+a.id),g2=S.ag[a.id];r.querySelector('.st').textContent=stat(a.id);r.querySelector('.pb i').style.width=(g2.prog!=null?Math.round(g2.prog*100):0)+'%';r.classList.toggle('sel',S.sel===a.id);r.setAttribute('aria-pressed',S.sel===a.id)});
  const card=T=>`<div class="tk st-${T.status}" data-tid="${esc(T.id)}" title="Bấm để xem tiến độ chi tiết"><h4>${esc(T.title)}</h4><p>${esc(stLine(T))}</p>${T.steps.length?pbar(T):''}<p class="meta">${T.team.map(w=>`<span class="dot" title="${esc(AM[w].name)}" style="background:${AM[w].color};margin-right:3px"></span>`).join('')} ${esc(T.src)}${T.assigned?' · '+esc(fmtAt(T.assigned)):''}</p>${resHtml(T)}</div>`;
- const cols=['moi','dang','cho','xong'].map(k=>{const L=S.tasks.filter(t=>t.status===k&&!t.board);return `<div class="col"><h3>${STN[k]} <b>${L.length}</b></h3>${L.map(card).join('')||`<p class="empty">${k==='moi'?'Chưa có việc mới. Giao việc ở ô dưới văn phòng.':k==='cho'?'Không có gì chờ anh.':'Trống.'}</p>`}</div>`}).join('');
+ const cols=bLayout(t=>!t.board,'main',card);
  if(cols!==boardKey){boardKey=cols;$('board').innerHTML=cols}
- const rcols=['moi','dang','cho','xong'].map(k=>{const L=S.tasks.filter(t=>t.status===k&&t.board==='research');return `<div class="col"><h3>${STN[k]} <b>${L.length}</b></h3>${L.map(card).join('')||'<p class="empty">Trống.</p>'}</div>`}).join('');
+ const rcols=bLayout(t=>t.board==='research','research',card);
  if(rcols!==rboardKey){rboardKey=rcols;$('rboard').innerHTML=rcols}
  renderSV();
  const key=S.log.length+'|'+S.sel;
@@ -1118,6 +1134,7 @@ document.addEventListener('click',e=>{
  const o=e.target.closest('.opt[data-d]');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('assignnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
  const ed=e.target.closest('[data-edit]');if(ed){decEdit.add(ed.dataset.edit);renderDecs();return}
  const rb=e.target.closest('[data-res]');if(rb){openResults(rb.dataset.res);return}
+ const bm=e.target.closest('[data-more]');if(bm){boardAll[bm.dataset.more]=!boardAll[bm.dataset.more];boardKey='';rboardKey='';ui();return}
  const op=e.target.closest('[data-open]');if(op){openResults(op.dataset.open);return}
  const tk=e.target.closest('.tk[data-tid]');if(tk&&!e.target.closest('details,a')){const el=$('tsk-'+tk.dataset.tid);if(el){el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}else openResults(tk.dataset.tid);return}
  const ns=e.target.closest('[data-note]');if(ns){sendNote(ns.closest('.need'));return}
