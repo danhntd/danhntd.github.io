@@ -88,7 +88,7 @@ body.guest .stage{grid-template-columns:minmax(0,1fr);max-width:980px;margin:0 a
 body.guest .tag{pointer-events:none}
 .need{margin-top:8px}.need .nq{font-weight:700;margin:0 0 8px;font-size:15px}.need .nq a{color:var(--acc);font-weight:600;font-size:13px}
 .need .opt.picked{outline:3px solid #2fb36a;outline-offset:-3px}
-.need .nt{width:100%;margin-top:8px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
+.ntw{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.ntw .ntsend{flex:none}.need .nt{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
 .ans{font-size:13px;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:var(--soft)}.ans.ok{color:#2fb36a;font-weight:600}.ans.err{color:#e5533d}
 .needb{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#e8920c;border-radius:999px;padding:1px 7px;margin:3px 0 1px}
 .inbox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.inbox summary{cursor:pointer;font-weight:600;color:var(--acc);font-size:14px;margin-top:6px}
@@ -492,15 +492,21 @@ function needHtml(T){
  let st='';
  if(a&&a.handled)st=`<p class="ans ok">✓ Claude đã làm theo lựa chọn “${esc(a.label)}”${a.reply?': '+esc(a.reply):''}</p>`;
  else if(a&&a.opened)st=`<p class="ans">Đã mở GitHub với lựa chọn “${esc(a.label)}”. Anh bấm Submit ở tab đó để gửi.</p>`;
+ else if(a&&a.choice<0)st=`<p class="ans">Anh đã gửi ý riêng: “${esc(a.note)}”. Claude sẽ nhận và làm ở lần kiểm tra tới (đầu mỗi giờ, 7h–23h).</p>`;
  else if(a)st=`<p class="ans">Anh đã chọn “${esc(a.label)}”${a.note?' · ghi chú: '+esc(a.note):''}. Claude sẽ nhận và làm ở lần kiểm tra tới (đầu mỗi giờ, 7h–23h).</p>`;
- return `<div class="need" data-task="${esc(T.id)}"><p class="nq">${esc(n.q)}${n.link?` <a href="${esc(n.link)}" target="_blank" rel="noopener">Mở tài liệu</a>`:''}</p>${st}<div class="opts">${n.opts.map((o,i)=>`<button class="opt${i===n.rec?' rec':''}${a&&a.choice===i?' picked':''}" data-ans="${esc(T.id)}" data-i="${i}"${ro?' disabled':''}>${i===n.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div>${`<label class="sr" for="nt-${esc(T.id)}">Ghi chú</label><textarea class="nt" id="nt-${esc(T.id)}" rows="1" placeholder="Ghi chú thêm cho Claude (không bắt buộc)">${esc(a&&!a.handled?a.note||'':'')}</textarea>`}</div>`;
+ return `<div class="need" data-task="${esc(T.id)}"><p class="nq">${esc(n.q)}${n.link?` <a href="${esc(n.link)}" target="_blank" rel="noopener">Mở tài liệu</a>`:''}</p>${st}<div class="opts">${n.opts.map((o,i)=>`<button class="opt${i===n.rec?' rec':''}${a&&a.choice===i?' picked':''}" data-ans="${esc(T.id)}" data-i="${i}"${ro?' disabled':''}>${i===n.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div>${`<label class="sr" for="nt-${esc(T.id)}">Ghi chú</label><div class="ntw"><textarea class="nt" id="nt-${esc(T.id)}" data-nt="${esc(T.id)}" rows="1" placeholder="Ý khác ngoài các lựa chọn: gõ rồi Enter hoặc bấm Gửi">${esc(a&&!a.handled?a.note||'':'')}</textarea><button class="btn ntsend" data-note="${esc(T.id)}" aria-label="Gửi ý khác">Gửi</button></div>`}</div>`;
 }
+function sendNote(box){if(!box)return;const id=box.dataset.task,nt=box.querySelector('.nt'),v=nt?nt.value.trim():'';if(!v){nt&&nt.focus();return}
+ const bs=box.querySelectorAll('[data-ans],[data-note]');bs.forEach(b=>b.disabled=true);
+ answerTask(id,-1,v).then(()=>{if($('rdlg').open)openResults(id)}).catch(err=>{bs.forEach(b=>b.disabled=false);const p=document.createElement('p');p.className='ans err';p.textContent='Chưa gửi được: '+(err&&err.message||'thử lại');box.append(p)})}
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('nt')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendNote(t.closest('.need'))}});
 async function answerTask(id,i,note){
  const T=S.tasks.find(x=>x.id===id);if(!T||!T.need)throw new Error('Không tìm thấy việc đang chờ');
- if(!(i>=0&&i<T.need.opts.length))throw new Error('Lựa chọn không hợp lệ');
- const v={title:T.title,q:T.need.q,choice:i,label:T.need.opts[i],note:String(note||''),at:new Date().toISOString(),handled:false};
+ const own=i<0;if(own&&!String(note||'').trim())throw new Error('Anh gõ ý trước rồi gửi');
+ if(!own&&!(i<T.need.opts.length))throw new Error('Lựa chọn không hợp lệ');
+ const v={title:T.title,q:T.need.q,choice:own?-1:i,label:own?'Ý riêng của anh':T.need.opts[i],note:String(note||''),at:new Date().toISOString(),handled:false};
  if(db)await db.doc('answers/'+id).set(v);
- else{const r=await inboxSend({type:'answer',taskId:id,...v},'[Chọn] '+short(T.title,50)+': '+short(v.label,50));if(r==='opened')v.opened=true}
+ else{const r=await inboxSend({type:'answer',taskId:id,...v},(own?'[Ý riêng] '+short(T.title,50)+': '+short(v.note,60):'[Chọn] '+short(T.title,50)+': '+short(v.label,50)));if(r==='opened')v.opened=true}
  answers[id]=v;
  const who=(curStep(T)||{}).who||T.owner;say(who,'Đã nhận: '+short(v.label,40),4);burst(who,'#ffb02e');
  renderDecs();resKey='';renderResults();
@@ -1039,6 +1045,7 @@ document.addEventListener('click',e=>{
  const o=e.target.closest('.opt[data-d]');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('chatnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
  const ed=e.target.closest('[data-edit]');if(ed){decEdit.add(ed.dataset.edit);renderDecs();return}
  const rb=e.target.closest('[data-res]');if(rb){openResults(rb.dataset.res);return}
+ const ns=e.target.closest('[data-note]');if(ns){sendNote(ns.closest('.need'));return}
  const an=e.target.closest('[data-ans]');if(an){const box=an.closest('.need');const nt=box&&box.querySelector('.nt');box.querySelectorAll('[data-ans]').forEach(b=>b.disabled=true);answerTask(an.dataset.ans,Number(an.dataset.i),nt?nt.value.trim():'').then(()=>{if($('rdlg').open)openResults(an.dataset.ans)}).catch(err=>{box.querySelectorAll('[data-ans]').forEach(b=>b.disabled=false);const p=document.createElement('p');p.className='ans err';p.textContent='Chưa lưu được: '+(err&&err.message||'thử lại');box.append(p)});return}
  if(e.target.closest('#logout')){try{localStorage.removeItem('office-key');sessionStorage.removeItem('office-k')}catch(err){}location.reload();return}
  if(e.target.closest('#ghsave')){const v=$('ghtok').value.trim();if(!v){inboxMsg('Anh dán token vào ô trên nhé.');return}try{localStorage.setItem(TK,v)}catch(err){}inboxMsg('Đang kiểm tra…');gh('/repos/'+INBOX).then(()=>{renderDecs();inboxLoad()}).catch(err=>{try{localStorage.removeItem(TK)}catch(x){}inboxMsg('Chưa được: '+err.message)});return}
