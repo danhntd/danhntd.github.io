@@ -273,6 +273,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
      <div class="hud">
       <div class="legend"><span><i class="k" style="background:#ffd447"></i>Sếp mới giao</span><span><i class="k" style="background:#7fd0ff"></i>Đang làm</span><span><i class="k" style="background:#ffb02e"></i>Chờ anh duyệt</span><span><i class="k" style="background:#b6f09c"></i>Xong</span><span>☕ Rảnh thì đi pha cà phê</span></div>
       <p class="note" id="assignnote" aria-live="polite"></p>
+      <div id="inboxbox"></div>
      </div>
     </div>
     <section class="card think" aria-labelledby="h-think">
@@ -292,7 +293,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg
      <div id="rlist"></div>
      <button class="btn ghost" id="rall">Xem tất cả kết quả đã xong</button>
     </section>
-    <section class="card" aria-labelledby="h-dec">
+    <section class="card" aria-labelledby="h-dec" hidden>
      <h2 id="h-dec">Cần anh quyết định <span class="count" id="ndec"></span></h2>
      <p class="sub">Chọn một phương án hoặc gửi ý kiến riêng; agent phụ trách tiếp nhận ở lượt xử lý kế tiếp.</p>
      <div id="dec"><p class="empty">Đang tải hộp quyết định…</p></div>
@@ -1027,6 +1028,7 @@ function frame(now){
 let db=null,sample=null,decs=(DATA.decisions||[]).slice(),msgs=[],chatBusy=false,decLoaded=false;
 const decEdit=new Set();
 function renderDecs(){
+ const ib=$('inboxbox');if(ib){const h=inboxHtml();if(ib.dataset.h!==h&&!(document.activeElement&&document.activeElement.id==='ghtok')){ib.dataset.h=h;ib.innerHTML=h}}
  const box=$('dec');
  if(!db&&!decLoaded){box.innerHTML='<p class="empty">Đang tải hộp quyết định…</p>';return}
  const ro=!db;
@@ -1036,7 +1038,7 @@ function renderDecs(){
  const who=d=>{const a=AM[d.agent]||AM.lead;return `<p class="who"><span class="dot" style="background:${a.color}"></span>${esc(a.name)} · ${esc(a.role)} hỏi</p>`};
  box.innerHTML=wt.map(T=>`<article class="dc" data-agent="${esc((curStep(T)||{}).who||T.owner)}"><p class="who"><span class="dot" style="background:${AM[(curStep(T)||{}).who||T.owner].color}"></span>${esc(nm((curStep(T)||{}).who||T.owner))} cần anh chọn · <button class="link" data-res="${esc(T.id)}">${esc(short(T.title,48))}</button></p>${needHtml(T)}</article>`).join('')+(pend.map(d=>`<article class="dc" data-agent="${esc(AM[d.agent]?d.agent:'lead')}">${who(d)}<h3>${esc(d.q)}</h3>${d.ctx?`<p class="ctx">${esc(d.ctx)}</p>`:''}<div class="opts">${(d.opts||[]).map((o,i)=>`<button class="opt${i===d.rec?' rec':''}"${ro?' disabled':''} data-d="${esc(d.id)}" data-i="${i}">${i===d.rec?'<small>Đề xuất</small>':''}${esc(o)}</button>`).join('')}</div></article>`).join('')||(wt.length?'':'<p class="empty">Không có việc nào đang chờ anh chọn.</p>'))
   +done.slice(0,0).map(d=>`<div class="dc done-dc"><span>${esc(d.q)}</span><b>${esc((d.opts||[])[d.chosen]??'')}</b>${ro?'':`<button class="link" data-edit="${esc(d.id)}">Đổi</button>`}</div>`).join('')
-  +inboxHtml()+(ro&&pend.length?'<p class="note">Thẻ quyết định cũ chỉ chọn được trên bản claude.ai. Muốn chọn hoặc đổi, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':'');
+  +(ro&&pend.length?'<p class="note">Thẻ quyết định cũ chỉ chọn được trên bản claude.ai. Muốn chọn hoặc đổi, <a href="https://claude.ai/artifact/AdjHhYxF52KdLbTFwyJJXZ" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">mở bản trên claude.ai</a>.</p>':'');
 }
 async function choose(id,i){
  const d=decs.find(x=>x.id===id);if(!d||!db)throw new Error('Không tìm thấy thẻ quyết định');
