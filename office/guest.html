@@ -1690,7 +1690,7 @@ async function newTask(title,note,src,to){
 }
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const ag=e.target.closest('.tag,.ro');if(ag){const o=!!ag.closest('#org');select(ag.dataset.id,o);if(o&&S.sel&&innerWidth<=1100)$('opan').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});return}
+ const ag=e.target.closest('.tag,.ro');if(ag){const o=!!ag.closest('#org'),y=ag.getBoundingClientRect().top;select(ag.dataset.id,o);if(o)scrollBy({top:ag.getBoundingClientRect().top-y,behavior:'instant'});if(o&&S.sel&&innerWidth<=1100)$('opan').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});return}
  if(e.target.closest('#clr')){S.sel=null;logDirty=true;ui();return}
  const o=e.target.closest('.opt[data-d]');if(o){o.disabled=true;choose(o.dataset.d,Number(o.dataset.i)).catch(()=>{o.disabled=false;$('assignnote').textContent='Chưa lưu được lựa chọn, thử lại.'});return}
  const ed=e.target.closest('[data-edit]');if(ed){decEdit.add(ed.dataset.edit);renderDecs();return}
